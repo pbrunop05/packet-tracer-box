@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(podman run --rm -v /tmp/claude-1000/-home-ethan-dev-packettracer-box/0008c797-3115-4fba-9558-1c8fe9127298/scratchpad/x/opt/pt/squashfs-root:/sr:ro localhost/packettracer:901 bash -c ' *)",
+      "Bash(podman run --rm --security-opt label=disable -v /tmp/claude-1000/-home-ethan-dev-packettracer-box/0008c797-3115-4fba-9558-1c8fe9127298/scratchpad/x/opt/pt/squashfs-root:/sr:ro localhost/packettracer:901 bash -c ' *)",
+      "Bash(awk '/^[a-z_]*activate *\\\\\\(\\\\\\)/,/^}/' /tmp/claude-1000/-home-ethan-dev-packettracer-box/0008c797-3115-4fba-9558-1c8fe9127298/scratchpad/x/opt/pt/squashfs-root/pt-manage.sh)",
+      "Bash(awk '/^\\(ask_eula|signature|existing_appimage|ask_activation\\) *\\\\\\(\\\\\\)/,/^}/' /tmp/claude-1000/-home-ethan-dev-packettracer-box/0008c797-3115-4fba-9558-1c8fe9127298/scratchpad/x/opt/pt/squashfs-root/pt-manage.sh)",
+      "Read(//home/ethan/.local/share/packettracer/**)",
+      "Read(//home/ethan/.local/share/packettracer/.local/**)",
+      "Read(//home/ethan/.local/share/packettracer/.local/.packettracer/**)",
+      "Bash(podman run --rm --security-opt label=disable -v /tmp/claude-1000/-home-ethan-dev-packettracer-box/0008c797-3115-4fba-9558-1c8fe9127298/scratchpad/x/opt/pt/squashfs-root:/opt/pt:ro localhost/packettracer:901 bash -c ' *)",
+      "Bash(podman run --rm localhost/packettracer:901 bash -c ' *)",
+      "Bash(podman ps *)",
+      "Bash(podman exec *)",
+      "Bash(podman build *)",
+      "Bash(podman images *)",
+      "Bash(podman run --rm localhost/packettracer:901-ms bash -c ' *)",
+      "Read(//home/ethan/.local/share/applications/**)",
+      "Bash(desktop-file-validate /home/ethan/.local/share/applications/packettracer.desktop)",
+      "Bash(podman builder *)",
+      "Bash(podman volume *)"
+    ]
+  }
+}

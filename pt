@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Lançador do Packet Tracer dentro do container.
+#
+# A imagem já carrega a árvore do AppImage extraída em /opt/pt (ver Dockerfile),
+# então este wrapper faz o que o launch_pt() do AppRun da Cisco faz — e só isso.
+#
+# O que ele deliberadamente NÃO faz é chamar o pt-manage.sh. Aquele script
+# registra ícone e MIME type via gsettings/xdg-desktop-menu num ambiente desktop
+# que não existe aqui dentro; era ele quem produzia o ruído de erro a cada start.
+# A integração real com o desktop é feita pelo run.sh, no host, onde ela funciona.
+#
+# A árvore fica aninhada: /opt/pt é a raiz do AppDir e /opt/pt/opt/pt é o que o
+# .deb depositaria em /opt/pt. Feio, mas é a saída literal do --appimage-extract,
+# e mantida assim de propósito — o AppRun resolve as libs relativamente à raiz do
+# AppDir, então preservar o layout é o que garante que uma versão futura do PT
+# continue encontrando o que espera.
+set -euo pipefail
+
+APPDIR=/opt/pt
+PTDIR="$APPDIR/opt/pt"
+
+# O Qt embutido não lida bem com o backend Wayland; força XWayland.
+export QT_QPA_PLATFORM=xcb
+export QT_QUICK_BACKEND=auto
+
+export PT9HOME="$APPDIR"
+export LD_LIBRARY_PATH="$PTDIR/bin:$APPDIR/usr/lib"
+
+# Login OAuth do NetAcad: o PT delega a abertura da URL ao sistema. Cobrimos as
+# duas rotas — o $BROWSER é lido pelo xdg-open do container caso o PT o chame por
+# caminho absoluto, e o PATH resolve /usr/local/bin/xdg-open (o mesmo shim) caso
+# ele chame por nome.
+export BROWSER=/usr/local/bin/pt-host-open
+
+# O QtWebEngine procura o barramento de sistema do dbus, que não existe dentro da
+# box. O distrobox expõe o do host em /run/host; sem isto, um ERROR:bus.cc por
+# processo a cada start.
+if [[ -S /run/host/run/dbus/system_bus_socket ]]; then
+  export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/host/run/dbus/system_bus_socket
+fi
+
+cd "$PTDIR/bin"
+exec ./PacketTracer "$@"

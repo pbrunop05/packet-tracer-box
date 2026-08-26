@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Abre URLs e arquivos no host, não dentro do container.
+#
+# Por que isto existe: o login do NetAcad no PT 9 é OAuth. O programa não pede
+# usuário e senha numa janela própria — ele pede ao sistema para abrir
+# https://auth.netacad.com/.../openid-connect/auth no navegador e espera o
+# callback. Dentro do container não existe navegador, então o xdg-open do
+# Ubuntu percorre a lista inteira (firefox, chromium, lynx, w3m...) e desiste:
+#
+#   xdg-open: no method available for opening 'https://auth.netacad.com/...'
+#
+# Sem isso o PT abre e não serve. Instalar um navegador no container seria
+# resolver pelo lado errado: seriam centenas de MB para duplicar algo que o host
+# já tem, e o login cairia num perfil separado do navegador que a pessoa usa.
+#
+# O distrobox monta `distrobox-host-exec` dentro da box exatamente para este
+# caso: o comando roda no host, no navegador padrão e na sessão já logada.
+set -euo pipefail
+
+if command -v distrobox-host-exec >/dev/null 2>&1; then
+  exec distrobox-host-exec xdg-open "$@"
+fi
+
+# Fora de uma distrobox não há host para delegar. Falhar em silêncio aqui
+# significaria um login que nunca completa e nenhuma pista do motivo, então
+# imprimimos a URL para abrir à mão.
+echo "pt-host-open: distrobox-host-exec indisponível — abra manualmente:" >&2
+printf '%s\n' "$@" >&2
+exit 1
